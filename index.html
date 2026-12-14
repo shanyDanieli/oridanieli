@@ -159,6 +159,7 @@
 <script>
 /* =================================================================
    הוספת סיפור: אובייקט במערך stories עם cat / title / author / body.
+   לשיוך לנושאים נוספים: additionalCategories (מערך מזהי נושאים).
    להוספת תמונה לסיפור: img (קישור או base64), imgAlt, imgKind ("photo"/"logo").
    קישור טופס השליחה: שנו את SUBMIT_URL.
    ================================================================= */
@@ -415,7 +416,7 @@ const stories = [
     `צחוק גדול היה שם.`,
     `לימים עברנו לדירה מרווחת ויפה בשולי העיר האג, דירה שצפתה לתעלת מים גדולה, שעליה בחורף היו הילדים עושים סקי. והרבה ירוק מסביב.`,
     `היו ימים...` ] },
-  { cat:"aher", title:"קווים לדמותך", author:"ארז הליבני", body:[
+  { cat:"aher", additionalCategories:["sakranut", "tsniut"], title:"קווים לדמותך", author:"ארז הליבני", body:[
     `אורי דניאלי, האיש שאני זוכר`,
     `אורי, כשאני חושב עליך, הדבר הראשון שעולה בי הוא הדאגה שלך. לא דאגה במובן המכביד של המילה, אלא דאגה שהייתה חלק בלתי נפרד מההוויה שלך. תמיד היית ער לאפשרות שמשהו עלול להשתבש, שמשהו רע עלול לקרות, שמישהו עלול להיפגע. היה בך מין צורך עמוק לגונן, לשמור, לוודא שהכול בסדר. נדמה לי שזו הייתה אחת הדרכים המרכזיות שלך לאהוב. היו לנו הרבה שיחות עומק, אורי. במשפחה, אני הייתי עבורך מעין נציג של הזרוע הימנית, השמרנית, בחשיבה הפוליטית והערכית. ואתה, שהגעת מעולם ערכים ליברלי, תמיד רצית לשמוע מה אני חושב. לא כדי להתווכח לשם הוויכוח, אלא כי באמת רצית להבין. וזה היה אחד הדברים שהערכתי בך במיוחד. היית אדם חושב, לא רק אדם בעל דעות. היה לך אומץ אינטלקטואלי שלא פגשתי אצל רבים. לפעמים התפיסות שעליהן גדלת התנגשו בתחושת הצדק הפנימית שלך. לפעמים העמדה האוטומטית שלך אמרה דבר אחד, אבל משהו בתוכך התעקש שמשהו כאן לא מסתדר.`,
     `ואתה לא היית מסוגל פשוט להתעלם מזה.`,
@@ -451,6 +452,7 @@ const app = document.getElementById("app");
 const likeState = {};
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const catById = id => categories.find(c=>c.id===id);
+const storiesInCategory = id => stories.filter(s=>s.cat===id || s.additionalCategories?.includes(id));
 const countLabel = n => n + " " + (n===1 ? "סיפור" : "סיפורים");
 document.getElementById("topSubmit").href = SUBMIT_URL;
 
@@ -483,7 +485,7 @@ function storyHTML(s){
 /* ---------- views ---------- */
 function renderHome(){
   const cards = categories.map(c=>{
-    const n = stories.filter(s=>s.cat===c.id).length;
+    const n = storiesInCategory(c.id).length;
     return `<a class="tcard" href="#/t/${c.id}">
       <div class="tbadge">${icons[c.id]||""}</div>
       <h3>${esc(c.name)}</h3>
@@ -524,7 +526,7 @@ function renderHome(){
 function renderTrait(id){
   const cat = catById(id);
   if(!cat){ renderHome(); return; }
-  const items = stories.filter(s=>s.cat===id);
+  const items = storiesInCategory(id);
   const list = items.map(storyHTML).join("");
   const otherChips = categories.filter(c=>c.id!==id)
     .map(c=>`<a class="chip" href="#/t/${c.id}">${esc(c.short)}</a>`).join("");
